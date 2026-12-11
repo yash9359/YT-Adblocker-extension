@@ -2,73 +2,266 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT AdBlocker</title>
   <style>
-    body {
-      width: 240px;
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 16px;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f0f0f;
+      padding: 0;
+    }
+
+    body {
+      width: 300px;
+      padding: 18px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #2a0d14 0%, #0f0f12 58%);
+      color: #f4f4f5;
+      user-select: none;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      box-shadow: 0 4px 12px rgba(255, 0, 51, 0.25);
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+      transition: all 0.2s ease;
+    }
+
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .badge.on {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.28);
+    }
+
+    .badge.on::before {
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .badge.off {
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.28);
+    }
+
+    .badge.off::before {
+      background: #f87171;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toggle-info strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
       color: #ffffff;
     }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+
+    .toggle-info small {
+      font-size: 11px;
+      color: #9ca3af;
     }
-    .badge {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 10px;
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
     }
-    .badge.on {
-      background: #1f3a24;
-      color: #4ade80;
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
     }
-    .badge.off {
-      background: #3a1f1f;
-      color: #f87171;
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: #32323a;
+      border-radius: 999px;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
     }
-    .box {
-      background: #1e1e1e;
-      padding: 14px;
-      border-radius: 8px;
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    input:checked + .slider {
+      background: linear-gradient(135deg, #ff1e42, #d90429);
+      box-shadow: 0 0 14px rgba(255, 30, 66, 0.45);
+    }
+
+    input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .stats-card {
       text-align: center;
-      margin-bottom: 12px;
+      padding: 16px 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
     }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
     #blockedCount {
-      font-size: 28px;
-      font-weight: 700;
-      color: #3ea6ff;
+      font-size: 36px;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      background: linear-gradient(135deg, #ffffff 30%, #ff5c77 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
     }
+
+    .stat-sub {
+      font-size: 11px;
+      color: #71717a;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
     button {
       width: 100%;
-      padding: 8px;
-      background: #272727;
-      color: #dddddd;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e4e4e7;
+      font-size: 12px;
       font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
     }
+
     button:hover {
-      background: #333333;
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .footer {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 10px;
+      color: #52525b;
     }
   </style>
 </head>
 <body>
-  <div class="row">
-    <strong>YT AdBlocker</strong>
+  <div class="header">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="YT AdBlocker" />
+      <div class="brand-text">
+        <h1>YT AdBlocker</h1>
+        <span>Manifest V3</span>
+      </div>
+    </div>
     <span id="statusBadge" class="badge on">Active</span>
-    <input type="checkbox" id="toggleSwitch" checked />
   </div>
-  <div class="box">
+
+  <div class="card toggle-row">
+    <div class="toggle-info">
+      <strong>Ad Protection</strong>
+      <small>Video, feed &amp; banner ads</small>
+    </div>
+    <label class="switch" aria-label="Toggle Ad Protection">
+      <input type="checkbox" id="toggleSwitch" checked />
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="card stats-card">
+    <div class="stat-label">Ads Blocked / Skipped</div>
     <div id="blockedCount">0</div>
-    <small style="color: #aaaaaa;">Ads Blocked</small>
+    <div class="stat-sub">Real-time protection across YouTube</div>
   </div>
-  <button id="resetBtn">Reset Counter</button>
+
+  <div class="actions">
+    <button id="resetBtn">Reset Counter</button>
+  </div>
+
+  <div class="footer">v1.0.0 &bull; Open Source</div>
   <script src="popup.js"></script>
 </body>
 </html>
