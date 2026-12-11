@@ -1,8 +1,10 @@
 (() => {
     let isEnabled = true;
     let wasMutedBeforeAd = null;
+    let wasRateBeforeAd = null;
     let adActive = false;
     let lastCountTime = 0;
+    let rafScheduled = false;
 
     const SKIP_SELECTORS = [
         "button.ytp-ad-skip-button-modern",
@@ -18,12 +20,14 @@
     }
 
     function incrementBlockedCount() {
+        if (!chrome.runtime?.id) return;
         const now = Date.now();
 
         if (now - lastCountTime < 1500) return;
         lastCountTime = now;
 
         chrome.storage.local.get({ blockedCount: 0 }, (res) => {
+            if (chrome.runtime.lastError || !chrome.runtime?.id) return;
             chrome.storage.local.set({ blockedCount: res.blockedCount + 1 });
         });
     }
@@ -37,6 +41,7 @@
     });
 
     function handleAds() {
+        rafScheduled = false;
         if (!isEnabled) return;
 
         const player = document.querySelector("#movie_player, .html5-video-player");
@@ -57,39 +62,55 @@
             if (!adActive) {
                 adActive = true;
                 wasMutedBeforeAd = video.muted;
+                wasRateBeforeAd = video.playbackRate;
             }
             video.muted = true;
+            video.playbackRate = 16;
             if (Number.isFinite(video.duration) && video.duration > 0) {
                 video.currentTime = video.duration;
             }
             incrementBlockedCount();
         } else if (adActive && video) {
-
             adActive = false;
             if (wasMutedBeforeAd !== null) {
                 video.muted = wasMutedBeforeAd;
                 wasMutedBeforeAd = null;
             }
+            if (wasRateBeforeAd !== null) {
+                video.playbackRate = wasRateBeforeAd;
+                wasRateBeforeAd = null;
+            }
         }
     }
 
+    function scheduleHandleAds() {
+        if (rafScheduled || !isEnabled) return;
+        rafScheduled = true;
+        requestAnimationFrame(handleAds);
+    }
 
-    chrome.storage.local.get({ enabled: true }, (res) => {
-        syncState(res.enabled);
-        handleAds();
-    });
 
+    if (chrome.runtime?.id) {
+        chrome.storage.local.get({ enabled: true }, (res) => {
+            if (chrome.runtime.lastError) return;
+            syncState(res.enabled);
+            handleAds();
+        });
 
-    chrome.storage.onChanged.addListener((changes, area) => {
-        if (area === "local" && changes.enabled) {
-            syncState(changes.enabled.newValue);
-        }
-    });
+        chrome.storage.onChanged.addListener((changes, area) => {
+            if (area === "local" && changes.enabled) {
+                syncState(changes.enabled.newValue);
+                if (changes.enabled.newValue) {
+                    scheduleHandleAds();
+                }
+            }
+        });
+    }
 
 
     function startObserver() {
         const target = document.body || document.documentElement;
-        const observer = new MutationObserver(() => handleAds());
+        const observer = new MutationObserver(scheduleHandleAds);
         observer.observe(target, {
             childList: true,
             subtree: true,
@@ -105,5 +126,5 @@
     }
 
 
-    window.addEventListener("yt-navigate-finish", handleAds);
+    window.addEventListener("yt-navigate-finish", scheduleHandleAds);
 })();
