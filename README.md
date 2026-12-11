@@ -29,7 +29,7 @@ Anyone can install and test this extension locally in Chrome in under a minute:
    - Click **Code -> Download ZIP** on GitHub and extract the ZIP file to a folder (e.g., `YT-Adblocker-extension`).
    - *(Optional for developers)* Clone with Git:
      ```bash
-     git clone <your-repo-url>
+     git clone https://github.com/yash9359/YT-Adblocker-extension.git
      ```
 2. **Open Chrome Extensions:**
    - Open Google Chrome and go to `chrome://extensions/`.
