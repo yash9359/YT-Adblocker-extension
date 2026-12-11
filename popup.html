@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      width: 240px;
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f0f0f;
+      color: #ffffff;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .badge.on {
+      background: #1f3a24;
+      color: #4ade80;
+    }
+    .badge.off {
+      background: #3a1f1f;
+      color: #f87171;
+    }
+    .box {
+      background: #1e1e1e;
+      padding: 14px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    #blockedCount {
+      font-size: 28px;
+      font-weight: 700;
+      color: #3ea6ff;
+    }
+    button {
+      width: 100%;
+      padding: 8px;
+      background: #272727;
+      color: #dddddd;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      background: #333333;
+    }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <strong>YT AdBlocker</strong>
+    <span id="statusBadge" class="badge on">Active</span>
+    <input type="checkbox" id="toggleSwitch" checked />
+  </div>
+  <div class="box">
+    <div id="blockedCount">0</div>
+    <small style="color: #aaaaaa;">Ads Blocked</small>
+  </div>
+  <button id="resetBtn">Reset Counter</button>
+  <script src="popup.js"></script>
+</body>
+</html>
