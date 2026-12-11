@@ -1,0 +1,15 @@
+html.yt-adblock-enabled ytd-ad-slot-renderer,
+html.yt-adblock-enabled ytd-in-feed-ad-layout-renderer,
+html.yt-adblock-enabled ytd-banner-promo-renderer,
+html.yt-adblock-enabled ytd-statement-banner-renderer,
+html.yt-adblock-enabled ytd-promoted-sparkles-web-renderer,
+html.yt-adblock-enabled ytd-display-ad-renderer,
+html.yt-adblock-enabled #masthead-ad,
+html.yt-adblock-enabled #player-ads,
+html.yt-adblock-enabled ytd-companion-slot-renderer,
+html.yt-adblock-enabled .ytd-action-companion-ad-renderer,
+html.yt-adblock-enabled .ytp-ad-overlay-container,
+html.yt-adblock-enabled .ytp-ad-message-container,
+html.yt-adblock-enabled ytd-rich-item-renderer:has(ytd-ad-slot-renderer) {
+    display: none !important;
+}
